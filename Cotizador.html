@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="es">
+
+
+ <link rel="stylesheet" href="estilos.css">
+
+
+<head>
+<meta charset="UTF-8" />
+<title>Cotizador de Servicios</title>
+
+
+<style>
+  body { font-family: Arial, sans-serif; max-width: 600px; margin: 20px auto; }
+  label, select, input { display: block; margin: 10px 0; }
+  button { margin-top: 20px; padding: 10px 20px; }
+  .resultado { margin-top: 20px; font-weight: bold; }
+</style>
+</head>
+<body>
+
+ <header class="main-header">
+    <img src="imagenes/LogoIno.png" alt="Logo Servicios Múltiples Reinoso Vargas" width="80" height="80">
+    <div>
+      <h1>SERVICIOS MÚLTIPLES REINOSO VARGAS</h1>
+      <p>Soluciones que transforman, confianza que permanece</p>
+    </div>
+  </header>
+
+
+
+<h2>Cotizador de Servicios</h2>
+
+<h3>Datos Del Responsable</h3>
+
+<label for="nombre">Nombre Completo:</label>
+<input type="text" id="nombre" required>
+
+
+
+<label for="telefono">Teléfono:</label>
+<input type="tel" id="telefono" required>
+
+<label for="correo">Correo Electrónico:</label>
+<input type="email" id="correo">
+
+
+
+<label for="direccion">Dirección del Servicio:</label>
+<input type="text" id="direccion">
+
+<textarea rows="6" cols="50" maxlength="650" placeholder="Escribe hasta 100 palabras aquí..."></textarea>
+
+<form id="enviarWhatsappForm" onsubmit="enviarWhatsapp(); return false;">
+  <label for="servicio">Selecciona un Servicio:</label>
+  <select id="servicio" name="servicio" required>
+    <option value="" disabled selected>-- Escoger servicio --</option>
+    <option value="1000">Instalación y mantenimiento de Redes Hidráulicas - RD$10000</option>
+    <option value="1500">Instalación y mantenimiento de Sistemas Eléctricos - RD$10500</option>
+    <option value="2000">Instalación y mantenimiento de acondicionadores de aire - RD$20000</option>
+    <option value="1000">Pintura en todos los niveles - RD$10000</option>
+    <option value="1500">mantenimiento y  limpieza general de oficinas - RD$10500</option>
+    <option value="2000">Pulido de cristalizados de pisos y escaleras - RD$20000</option>
+  </select>
+
+  <label for="cantidad">Cantidad:</label>
+  <input type="number" id="cantidad" name="cantidad" min="1" value="1" required />
+
+  <label for="descuento">Descuento (%) (opcional):</label>
+  <input type="number" id="descuento" name="descuento" min="0" max="100" value="0" />
+
+  <button type="button" onclick="calcular()">Calcular Total</button>
+<!---->>
+
+
+</form>
+
+<div class="resultado" id="resultado"></div>
+
+<button id="enviarWhatsapp" style="display:none;" onclick="enviarWhatsapp()">Enviar por WhatsApp</button>
+
+<script>
+  function calcular() {
+    const servicioSelect = document.getElementById('servicio');
+    const cantidad = parseInt(document.getElementById('cantidad').value);
+    const descuento = parseFloat(document.getElementById('descuento').value) || 0;
+
+    if (!servicioSelect.value) {
+      alert('Por favor, selecciona un servicio.');
+      return;
+    }
+    if (cantidad < 1) {
+      alert('Cantidad debe ser al menos 1.');
+      return;
+    }
+    if (descuento < 0 || descuento > 100) {
+      alert('Descuento debe estar entre 0 y 100.');
+      return;
+    }
+
+    const precioUnitario = parseFloat(servicioSelect.value);
+    let subtotal = precioUnitario * cantidad;
+
+    // Aplicar descuento
+    let montoDescuento = subtotal * (descuento / 100);
+    let subtotalConDescuento = subtotal - montoDescuento;
+
+    // Calcular ITBIS (18%)
+    const itbis = subtotalConDescuento * 0.18;
+
+    // Total final
+    const total = subtotalConDescuento + itbis;
+
+    // Mostrar resultados
+    const resultadoDiv = document.getElementById('resultado');
+    resultadoDiv.innerHTML = `
+      Subtotal: RD$ ${subtotal.toFixed(2)}<br>
+      Descuento: RD$ ${montoDescuento.toFixed(2)}<br>
+      Subtotal con Descuento: RD$ ${subtotalConDescuento.toFixed(2)}<br>
+      ITBIS (18%): RD$ ${itbis.toFixed(2)}<br>
+      <strong>Total: RD$ ${total.toFixed(2)}</strong>
+    `;
+
+    document.getElementById('enviarWhatsapp').style.display = 'inline-block';
+
+    // Guardar datos para enviar
+   // window.cotizacionTexto = `
+     // Cotización de Servicios:
+    //  Servicio: ${servicioSelect.options[servicioSelect.selectedIndex].text}
+    //  Cantidad: ${cantidad}
+    //  Subtotal: RD$ ${subtotal.toFixed(2)}
+   //   Descuento: RD$ ${montoDescuento.toFixed(2)}
+    //  Subtotal con descuento: RD$ ${subtotalConDescuento.toFixed(2)}
+     // ITBIS (18%): RD$ ${itbis.toFixed(2)}
+     // Total: RD$ ${total.toFixed(2)}
+   // `;
+ // Guardar datos para enviar}
+
+const nombre = document.getElementById('nombre').value;
+const telefonoCliente = document.getElementById('telefono').value;
+const correo = document.getElementById('correo').value;
+const direccion = document.getElementById('direccion').value;
+
+window.cotizacionTexto = `
+*SOLICITUD DE SERVICIO*
+
+DATOS DEL CLIENTE
+------------------------------
+Nombre: ${nombre}
+Teléfono: ${telefonoCliente}
+Correo: ${correo}
+Dirección: ${direccion}
+
+DETALLES DEL SERVICIO
+------------------------------
+Servicio: ${servicioSelect.options[servicioSelect.selectedIndex].text}
+Cantidad: ${cantidad}
+
+Subtotal: RD$ ${subtotal.toFixed(2)}
+Descuento: RD$ ${montoDescuento.toFixed(2)}
+Subtotal con descuento: RD$ ${subtotalConDescuento.toFixed(2)}
+ITBIS (18%): RD$ ${itbis.toFixed(2)}
+
+*TOTAL A PAGAR: RD$ ${total.toFixed(2)}*
+
+Favor confirmar disponibilidad.
+`;
+
+//  function enviarWhatsapp() {
+//const mensaje = encodeURIComponent(window.cotizacionTexto);
+  //  const telefono = ''; // Opcional: puedes poner un número para enviar directo
+//const urlWhatsapp = `https://wa.me/${telefono}?text=${mensaje}`;
+   // window.open(urlWhatsapp, '_blank');
+//  }
+
+
+/*function enviarWhatsapp() {
+
+    if (!window.cotizacionTexto) {
+        alert("Primero debe calcular la cotización.");
+        return;
+    }
+
+    const telefonoProveedor = "18092238213";
+
+    const url =
+        "https://wa.me/" +
+        //telefonoProveedor +
+       // "?text=" +
+       // encodeURIComponent(window.cotizacionTexto);
+
+    window.open(url, "_blank");
+}*/
+
+function enviarWhatsapp() {
+
+    if (!window.cotizacionTexto) {
+        alert("Primero debe calcular la cotización.");
+        return;
+    }
+
+    const telefonoProveedor = "18092238213";
+
+    const url =
+        "https://wa.me/" +
+        telefonoProveedor +
+        "?text=" +
+        encodeURIComponent(window.cotizacionTexto);
+
+    console.log(url);
+
+    window.open(url, "_blank");
+}
+
+} 
+
+
+
+
+</script>
+  
+</body>
+</html>
